@@ -49,6 +49,7 @@ cluster 와 비교하여 동기화도 보장하지 않고 쿼리를 분산할 �
 
 ### 동작방식
 Master 노등에서 변경되는 데이터에 대한 이력을 Binary log 에 기록하면 Replication Master Thread 가 비동기적으로 이를 읽어서 slave 에 전송하고 Relay log 에 기록합니다.
+![image](https://user-images.githubusercontent.com/50065692/161390553-b6690c47-f2c7-4586-8236-76ee380042bb.png)
 
 ### Binary log, Relay log
 데이터 복구를 목적으로 Create, Drop 등의 DDL 과 Insert, Update 등의 DML 이벤트를 저장합니다. (일반적인 show, select 문은 저장되지 않습니다.) 아카이브된 데이터가 있고 아카이브 된 다음에 들어온 이벤트를 기록한 Binary log 가 있으면 원하는 시점으로 데이터를 복구할 수 있습니다. 데이터베이스를 변경하는 모든 이벤트가 저장되어 있으므로 이를 Slave 에서 다시 실행하는 것만으로도 복사된 데이터베이스가 만들어집니다.
