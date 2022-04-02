@@ -68,8 +68,14 @@ mysqlbinlog 프로그램으로 로그를 확인할 수 있습니다.
 
 Relay log 는 Slave 에 저장되며 Binary log 와 내용, 포맷 모두 동일합니다.
 
+## Cluster
+MySQL Cluster 는 기존의 MySQL Replication 의 Master & Slave 의 단점을 보완하고 보다 안전한 시스템 구현이 가능하게 해줍니다. 대체로 Cluster 로 묶여진 서버는 Multi Master 서버로 활용되어 어느 서버에서 데이터가 입력, 수정, 삭제 되더라도 다른 데이터 서버로의 갱신이 신속히 이루어집니다.
+
+또한 Replication 에서와는 다르게 장애 발생시, 장애 포인트를 인지하여 스스로 복원하는 기능을 제공하고 있어 무정지 DB시스템을 원하는 고객에게 권장할만 합니다. 다량의 접속이 이루어져 DB 서버가 다운되어도 또 다른 서버로 서비스를 유지하기 위한 시스템으로 보면 됩니다.
+
 
 # 쿼리 튜닝
 
 # Reference
 * https://myinfrabox.tistory.com/38?category=804723
+* https://sysdocu.tistory.com/970
