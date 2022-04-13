@@ -10,6 +10,8 @@ https://github.com/odavid/typeorm-transactional-cls-hooked 을 이용하면 트�
 하지만 위 패키지는 cls-hooked 를 이용합니다. cls-hooked 는 현재 experimental 기능으로 프로덕션에서 사용할 수 있을지 테스트해봐야 합니다.
 (성능 이슈가 있는것으로 보입니다. https://github.com/bmeurer/async-hooks-performance-impact)
 
+db connection 하나로 유지: https://kay0426.tistory.com/60
+
 # Test
 ## typeorm-test-transactions 패키지
 typeorm 에서는 테스트용으로 롤백을 위한 기능을 지원하지 않습니다. 따라서 실제로 save, delete 하면서 disk 에 쓰고 지우거나 transaction 을 이용하여 롤백해야 합니다.
