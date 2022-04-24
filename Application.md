@@ -31,3 +31,80 @@ HTTP 요청은 stateless 로 모든 요청은 독립적입니다.
 
 
 refresh token 의 만료기한이 지날때까지 로그인 요청이 들어오지 않았다면 은 만료기한이 지나면 (그리고 로그아웃 시에도 삭제됨) 삭제되어야 합니다. redis 같은 ttl 이 있는 DB 에 저장할 수 있습니다. access token 이 만료되었을 때는 refresh token 을 찾기 위해서 db 를 확인해야하지만, 매 요청 시에 DB 에 접근해야 하는 세션 방식보다는 접근 횟수가 줄어듭니다.
+
+
+# date & time
+## 타임존(timezone) 이란?
+타임존은 동일한 로컬 시간을 따르는 지역을 의미하며, 해당 국가에 의해 법적으로 지정됩니다.
+
+GMT 는 런덤을 기점, 웰링턴을 종점으로하는 국제 표준시입니다. UTC 는 GMT 라고도 불리며, 초의 소숫점 단위에서만 차이가 나기 때문에 일상에서는 혼용, 기술적인 표기에서는 UTC 가 사용됩니다.
+
+대한민국은 UTC+09:00 을 표준으로 하고, KST 라고 부릅니다.
+
+### 타임존 설정
+서버 개발을 할 때, OS, application server, database 세가지의 타임존을 동일하게 설정해야합니다. 일반적으로 서버와 DB 의 타임존은 OS 의 타임존을 따라갑니다.
+
+1. OS 타임존 확인 및 설정
+```
+date
+timedatectl set-timezone Asia/Seoul
+timedatectl set-timezone Etc/UTC
+```
+
+2-1. mysql 타임존 확인 및 설정 (쿼리 이용)
+
+```
+SELECT @@GLOBAL.time_zone, @@SESSION.time_zone, @@system_time_zone;
+
+Set global time_zone='Asia/Seoul';
+Set time_zone='Asia/Seoul';
+
+Set global time_zone='UTC';
+Set time_zone='UTC';
+```
+* 기본적으로 SYSTEM 이라 표기되어 있으며, 이는 OS 설정을 따른다는 의미입니다.
+
+2-2. mysql 타임존 확인 및 설정 (config 파일 이용)
+
+먼저 my.cnf 파일 위치를 확인해야합니다.
+```
+mysqld --verbose --help | grep -A 1 'Default options'
+```
+
+config 를 추가하고 restart 를 해줘야합니다.
+```
+[mysqld]
+default-time-zone="+9:00"
+
+```
+
+3. 서버 타임존 확인 및 세팅 (Nodejs)
+
+기본적으로 nodejs 의 Date() 객체는 OS 와 상관없이 UTC 를 사용합니다. dayjs 는 OS 의 타임존을 따라갑니다.
+```
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault('Asia/Seoul');
+```
+
+4. mysql 라이브러리 타임존 세팅 (typeorm)
+
+라이브러리단에서도 타임존을 설정할 수 있습니다. (https://github.com/mysqljs/mysql)
+```
+timezone: The timezone configured on the MySQL server. This is used to type cast server date/time values to JavaScript Date object and vice versa. This can be 'local', 'Z', or an offset in the form +HH:MM or -HH:MM. (Default: 'local')
+```
+mysql 의 datetime 은 타임존을 갖고있지 않습니다. 
+
+실제 mysql 서버는 UTC 로 설정되어있지만 라이브러리의 타임존을 KST 로 설정할 경우 데이터는 KST 로 변경되어 저장되므로 일치시켜줘야합니다.
+
+
+
+## date & time 표기
+### ISO 8601 
+날짜와 시간의 표기에 관한 국제 표준 규격입니다. UTC, timezone 과 함께 문자열 형태로 시간을 표현합니다.
+
+ex) 2021-11-06T09:36:22+09:00 : UTC 기준으로 9시간 만큼 빠릅니다.
+
+ex) 2021-11-06T09:36:22z : UTC 기준시를 의미합니다.
+
+ex) 2021-11-06T09:36:22+00:00 : UTC 기준시를 의미합니다.
