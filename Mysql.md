@@ -85,7 +85,6 @@ MySQL Cluster 는 기존의 MySQL Replication 의 Master & Slave 의 단점을 �
 또한 Replication 에서와는 다르게 장애 발생시, 장애 포인트를 인지하여 스스로 복원하는 기능을 제공하고 있어 무정지 DB시스템을 원하는 고객에게 권장할만 합니다. 다량의 접속이 이루어져 DB 서버가 다운되어도 또 다른 서버로 서비스를 유지하기 위한 시스템으로 보면 됩니다.
 
 
-# 쿼리 튜닝
 
 ## 트랜잭션
 ### autocommit
