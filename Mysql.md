@@ -113,6 +113,8 @@ DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤
 
 lock_wait_timeout 파라미터를 별도로 설정하여 설정된 시간만 대기하고 DDL 작업을 취소할 수도 있습니다.
 
+* Todo. 트랜잭션 실행 -> ddl 실행 => metadata lock 이 걸린 상태에서 ddl 을 취소하면 어떻게되는지??
+
 
 https://suhwan.dev/2019/06/09/transaction-isolation-level-and-lock/
 
