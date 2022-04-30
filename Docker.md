@@ -37,6 +37,11 @@ docker hub 의 모든 이미지 이름은 고유해야 하므로, tag 를 이용
 docker built -t gksrlfw/test:0.0.1 --platform linux/amd64 .
 ```
 
+또는 dockerfile 의 FROM 에서 명시해줄 수 있습니다.
+```
+FROM --platform=linux/x86_64 mysql:8
+```
+
 또는 docker compose 에서 platform 을 명시해줄 수 있습니다.
 ```
 services:
