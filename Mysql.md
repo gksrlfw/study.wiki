@@ -91,7 +91,7 @@ MySQL Cluster 는 기존의 MySQL Replication 의 Master & Slave 의 단점을 �
 여러 줄의 쿼리에서 rollback 혹은 commit 연산을 만나면 하나의 트랜잭션이 종료됩니다. MySQL 의 기본 스토리지 엔진은 InnoDB 로, 기본적으로 autocommit (줄 단위 커밋) 모드가 켜져있는 상태이므로 트랜잭션이 지원되지 않습니다. 트랜잭션을 지원받기 위해서는 autocommit 모드를 false 로 변경해야합니다.
 ```
 show variables like '%commit%'; // commit 모드 확인하기 
-set autocommit=0;               // autocommit모드 false로 변경
+set @@autocommit=0;               // autocommit모드 false로 변경
 show variables like '%commit%';
 ```
 위 명령을 통해 세션단에서 autocommit 모드를 조작할 수 있고, DB 의 기본세팅을 변경하기 위해서는 config 파일을 작성해야합니다.
@@ -101,11 +101,12 @@ autocommit=0
 ```
 
 ### DDL rollback
-DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤백 대상이 아닙니다. (항상 autocommit 됩니다???)
+DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤백 대상이 아니므로 항상 autocommit 됩니다.
+(https://dev.mysql.com/doc/refman/5.7/en/cannot-roll-back.html)
 
 # Lock
 ### Metadata lock
-사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이떄 대기중인 세션들은 "Waiting for table metadata lock" 상태가 됩니다. 
+사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이떄 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
 
 즉, autocommit 이 off 일 때는 어떠한 쿼리가 실행되든지간에 트랜잭션이 시작되고 commit 혹은 rollback 이 되기 전에는 사용된 모든 오브젝트에 metadata lock 이 설정되므로 DDL 을 실행할 수 없습니다. 따라서 항상 명시적으로 commit/rollback 을 작성하여 트랜잭션을 종료해주어야 합니다.
 
