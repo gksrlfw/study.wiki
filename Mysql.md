@@ -115,6 +115,10 @@ DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤
 한 트랜잭션이 exclusive lock 을 취득하면 다른 트랜잭션은 shared lock 을 취득할 수 없습니다.
 한 트랜잭션이 exclusive lock 을 취득하면 해당 테이블에 대해 다른 트랜잭션은 exclusive lock 을 취득할 수 없습니다.
 
+락이 걸리는건 데이터나 테이블인거같고 걸리게한 트랜잭션이 락을 취득했다고 표현하는건가??
+
+
+
 ### Metadata lock
 사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이떄 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
 
