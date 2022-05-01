@@ -105,6 +105,16 @@ DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤
 (https://dev.mysql.com/doc/refman/5.7/en/cannot-roll-back.html)
 
 # Lock
+### Shared lock (LS, Read lock)
+읽기 잠금으로, 하나의 리소스에 대해 동시에 읽을 수는 있지만 변경은 불가능하게 하는 lock 입니다. 하나의 트랜잭션에서 데이터를 읽으려고 할 때 다른 shared lock 은 허용되지만 exclusive lock 은 불가능합니다. 
+
+
+### Exclusive lock (LX, Wirte lock)
+쓰기 잠금으로, 하나의 트랜잭션에서 데이터를 변경할 때, 트랜잭션이 완료되기 전까지는 해당 테이블을 읽거나 쓰지못하게 합니다.
+
+한 트랜잭션이 exclusive lock 을 취득하면 다른 트랜잭션은 shared lock 을 취득할 수 없습니다.
+한 트랜잭션이 exclusive lock 을 취득하면 해당 테이블에 대해 다른 트랜잭션은 exclusive lock 을 취득할 수 없습니다.
+
 ### Metadata lock
 사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이떄 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
 
