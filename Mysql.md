@@ -100,13 +100,24 @@ show variables like '%commit%';
 autocommit=0
 ```
 
+## DDL
 ### DDL rollback
 DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤백 대상이 아니므로 항상 autocommit 됩니다.
 (https://dev.mysql.com/doc/refman/5.7/en/cannot-roll-back.html)
 
+### Todo. Online DDL 
+예전의 DDL 의 경우, 새롭게 정의된 스키마로 빈 테이블을 작성한 후에 데이터를 복사하고, 기존의 테이블과 교체하는 형식으로 처리되었습니다. 이 과정에서는 해당 리소스에 대한 read 는 가능하지만 write 는 할 수 없었습니다.
+
+mysql 5.1 의 InnoDB plugin 과 5.5 에는 Fast index creation 이라는 기능이 추가되어, 인덱스를 추가할 때 새로운 정의의 테이블을 작성하고 데이터를 완전히 복사하는 대신 인덱스만을 작성할 수 있게 되었습니다. 즉, Secondary index 에 대한 CREATE INDEX 나 DROP INDEX 가 수행되도록 최적화되어 인덱스 작성에 걸리던 시간은 짧아졌지만, 마찬가지로 리소스에 대한 변경은 불가능했습니다.
+
+5.6 에서는 온라인 DDL 이 추가되어, 온라인에서 테이블 정의의 변경이 실행 가능한 경우 데이터를 복사하는 중에서도 참조 뿐 아니라 변경도 가능해졌습니다. 단, ALTER TABLE 의 시작과 종료시점에는 테이블 정의의 정합성을 위해 exclusive 처리를 하여 row lock 이 필요한 트랜잭션과는 동시에 실행할 수 없습니다.
+
+
 # Lock
+아래에서는 실제 lock 은 리소스(row, table 등)에 발생하고, 해당 리소스에 접근한 트랜잭션은 lock 을 취득했다고 표현합니다.
+
 ### Shared lock (LS, Read lock)
-읽기 잠금으로, 하나의 리소스에 대해 동시에 읽을 수는 있지만 변경은 불가능하게 하는 lock 입니다. 하나의 트랜잭션에서 데이터를 읽으려고 할 때 다른 shared lock 은 허용되지만 exclusive lock 은 불가능합니다. 
+읽기 잠금으로, 하나의 리소스에 대해 동시에 읽을 수는 있지만 변경은 불가능하게 하는 lock 입니다. 하나의 트랜잭션에서 리소스를 읽으려고 할 때, 다른 트랜잭션에서의 shared lock 은 허용되지만 exclusive lock 은 불가능합니다. 즉, 리소스에 대해 shared lock 끼리는 동시에 접근할 수 있습니다.
 
 
 ### Exclusive lock (LX, Wirte lock)
@@ -115,12 +126,9 @@ DDL 은 트랜잭션 안에서 실행되더라도 롤백되지 않습니다. 롤
 한 트랜잭션이 exclusive lock 을 취득하면 다른 트랜잭션은 shared lock 을 취득할 수 없습니다.
 한 트랜잭션이 exclusive lock 을 취득하면 해당 테이블에 대해 다른 트랜잭션은 exclusive lock 을 취득할 수 없습니다.
 
-락이 걸리는건 데이터나 테이블인거같고 걸리게한 트랜잭션이 락을 취득했다고 표현하는건가??
-
-
 
 ### Metadata lock
-사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이떄 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
+사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이 때 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
 
 즉, autocommit 이 off 일 때는 어떠한 쿼리가 실행되든지간에 트랜잭션이 시작되고 commit 혹은 rollback 이 되기 전에는 사용된 모든 오브젝트에 metadata lock 이 설정되므로 DDL 을 실행할 수 없습니다. 따라서 항상 명시적으로 commit/rollback 을 작성하여 트랜잭션을 종료해주어야 합니다.
 
