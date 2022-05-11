@@ -1,8 +1,6 @@
 Kubernetes
 
 ## Ingress
-최근 ingress 쪽의 default timeout 설정으로 인해 클라이언트 요청이 계속 timeout 되는 이슈가 생겼었고, 관련하여 얕게 공부한 내용입니다.
-
 일반적으로 ingress 는 외부로부터 내부로 유입되는 네트워크 트래픽을 의미합니다.
 
 쿠버네티스에는 ingress 라고 하는 리소스 오브젝트가 정의되어 있습니다. 여기에는 외부에서 쿠버네티스 클러스터 내부로 들어오는 네트워크 트래픽을 어떻게 처리할지 정의합니다. L7 에서의 요청을 처리할 수 있으며 들어오는 요청에 대한 로드 밸런싱, TLS/SSL 인증서 처리, 라우팅 등을 Ingress 에 자세히 정의할 수 있습니다.
@@ -22,4 +20,10 @@ Ingress 를 사용하기 위해서는 Ingress 오브젝트와 Ingress 규칙이 
 ### timeout
 
 
+# Issues
+운영중에 발생한 이슈들을 정리합니다.
+
+- ingress default timeout(60s) 으로 인한 client 요청 504 timeout 발생
+
+# References
 https://blog.naver.com/alice_k106/221502890249
