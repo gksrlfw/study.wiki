@@ -2,4 +2,4 @@
 
 - connection timeout
 - metadata lock
-- 504
+- ingress default timeout(60s) 으로 인한 client 요청 504 timeout 발생
