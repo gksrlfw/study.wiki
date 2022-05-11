@@ -9,10 +9,15 @@ Kubernetes
 
 Ingress 는 일종의 요청 관문으로, NodePort 혹은 external IP 등으로 대체할 수 있습니다. 하지만 애들은 보통 L4 (TCP, UDP) 에서 요청을 처리하며, 네트워크 요청에 대한 세부적인 처리 로직을 정의하기에는 한계가 있습니다. 
 
-조금 더 추상화된 단계에서 요청에 대한 로직을 작성하기 위해, 외부 요청에 대한 처리를 정의할 수 있는 Ingress 를 생성하고, 이를 Ingress Controller 라고 부르는 웹서버에 적용하면 각각의 어플리케이션에서 구현하지 않아도 됩니다.
+<img width="750" alt="image" src="https://user-images.githubusercontent.com/50065692/167893818-b6f730f3-2c73-4e35-bc89-d96524fc5ce0.png">
+
+
+조금 더 추상화된 단계에서 요청에 대한 로직을 작성하기 위해 외부 요청에 대한 처리를 정의할 수 있는 Ingress 를 생성하고, 이를 Ingress Controller 라고 부르는 웹서버에 적용하면 각각의 어플리케이션에서 구현하지 않아도 됩니다.
 
 ### Ingress Controller
 Ingress 를 사용하기 위해서는 Ingress 오브젝트와 Ingress 규칙이 적용될 서버 컨테이너인 Ingress Controller 가 필요합니다. 즉, Ingress 는 단순한 설정이고, Ingress Controller 에서 설정한 내용을 실행해줍니다. Ingress 오브젝트는 kind: Ingress 를 통해 yaml 로 간단히 정의할 수 있고, Ingress Controller 는 nginx 같은 서비스를 이용할 수 있습니다.
+<img width="540" alt="image" src="https://user-images.githubusercontent.com/50065692/167893985-44872d83-3a63-491b-bbc1-098e7c341900.png">
+
 
 ### timeout
 
