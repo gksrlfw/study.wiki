@@ -20,10 +20,6 @@ Ingress 를 사용하기 위해서는 Ingress 오브젝트와 Ingress 규칙이 
 ### timeout
 
 
-# Issues
-운영중에 발생한 이슈들을 정리합니다.
-
-- ingress default timeout(60s) 으로 인한 client 요청 504 timeout 발생
 
 # References
 https://blog.naver.com/alice_k106/221502890249
