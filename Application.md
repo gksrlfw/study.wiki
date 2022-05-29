@@ -121,7 +121,7 @@ Array.prototype.last = () => {
 }
 ```
 
-## GIS
+# GIS
 https://blog.hkwon.me/draw-korean-map-chart-with-geojson/
 
 https://github.com/Seunghyum/SGIS-shpToGeojson
@@ -151,4 +151,31 @@ const exec = (async () => {
   // const result = proj4(grs80UtmK, wgs84, [217926.864799999631941, 415204.857499999925494]);
   console.log('proj4 result =', result);
 })();
+```
+
+# 슬랙
+https://api.slack.com/
+
+Workspace 내에 여러 앱을 생성할 수 있고, 이 앱을 이용하여 슬랙으로 메세지를 보낼 수 있습니다.
+
+### web api 예제
+```
+import { WebAPICallResult, WebClient } from '@slack/web-api';
+export class SlackService {
+  private token = process.env.SLACK_WEB_API_TOKEN;
+  private web: WebClient;
+
+  constructor(private readonly logger: Logger) {
+    this.web = new WebClient(this.token);
+  }
+
+  postMessage(text: SlackMessage, channel: SlackChannel | string, username: SlackUsername | string): Promise<WebAPICallResult> {
+    return this.web.chat.postMessage({
+      text: text.toString(),
+      asUser: true,
+      channel,
+      username,
+    });
+  }
+}
 ```
