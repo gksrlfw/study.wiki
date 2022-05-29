@@ -120,3 +120,31 @@ Array.prototype.last = () => {
   return this[this.length - 1];
 }
 ```
+
+## GIS
+https://blog.hkwon.me/draw-korean-map-chart-with-geojson/
+https://github.com/Seunghyum/SGIS-shpToGeojson
+
+공공데이터 다운로드 -> QGIS EUC-KR 인코딩, 좌표계 EPSG:5174 로 변경 -> mysql or postgresql
+
+```
+ogr2ogr -f PostgreSQL -t_srs EPSG:4326 PG:"host=localhost user=seohangil dbname=example schemas=example" a2.shp -nln gis2 -skipfailures -lco precision=YES
+```
+
+```
+import proj4 from 'proj4';
+
+const exec = (async () => {
+
+  //http://openapi.nsdi.go.kr/nsdi/eios/OperationSumryDetail.do
+  //http://www.gisdeveloper.co.kr/?p=8942
+  // epsg:5174 EPSG:5174
+  const a = '+proj=tmerc +lat_0=38 +lon_0=127.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.80,474.99,674.11,1.16,-2.31,-1.63,6.43'
+  const wgs84 = '+title=WGS 84 (long/lat) +proj=longlat +ellps=WGS84 +datum=WGS84 +units=degrees';
+
+  const result = proj4(a, wgs84, [195544.585799999535084, 447909.182499999180436]);
+  // 198024.045800000429153
+  // const result = proj4(grs80UtmK, wgs84, [217926.864799999631941, 415204.857499999925494]);
+  console.log('proj4 result =', result);
+})();
+```
