@@ -123,7 +123,10 @@ Array.prototype.last = () => {
 
 ## GIS
 https://blog.hkwon.me/draw-korean-map-chart-with-geojson/
+
 https://github.com/Seunghyum/SGIS-shpToGeojson
+
+http://13.124.212.92/%ED%99%95%EB%B3%B4%ED%95%9C-shp%EC%9D%B4-%ED%95%9C%EA%B8%80%EC%9D%B4-%EA%B9%A8%EC%9E%90%EA%B1%B0%EB%82%98-%EC%A2%8C%ED%91%9C%EA%B3%84%EB%A5%BC-%EC%A7%80%EC%A0%95%ED%95%B4%EB%8B%AC%EB%9D%BC%EB%8A%94/
 
 공공데이터 다운로드 -> QGIS EUC-KR 인코딩, 좌표계 EPSG:5174 로 변경 -> mysql or postgresql
 
