@@ -23,14 +23,14 @@ nodejs async_hooks: https://nodejs.org/api/async_hooks.html
 ### 비동기 리소스
 비동기 리소스는 비동기 작업의 일부로 생성되며, 비동기 작업을 추적하는것에 사용되는 객체입니다. 비동기 작업이 완료되면 콜백이 실행되며 완벽히 종료되면 가비지컬렉팅 됩니다.
 
-
+https://yceffort.kr/2021/08/async-resources-async-hooks
 
 ### async_hooks 성능 이슈
 https://news.ycombinator.com/item?id=19310213
 
 
 ### Todo 
-async_hooks proposal 읽어보기
+async_hooks proposal
 https://docs.google.com/document/d/1g8OrG5lMIUhRn1zbkutgY83MiTSMx-0NHDs8Bf-nXxM/edit#heading=h.6kknmf22ixwc
 https://docs.google.com/document/d/1y4lF-iQhhuSOgzlPIBbfCT4IUpg-in3az5Q87C7aY3Q/edit#
 
