@@ -134,6 +134,7 @@ http://13.124.212.92/%ED%99%95%EB%B3%B4%ED%95%9C-shp%EC%9D%B4-%ED%95%9C%EA%B8%80
 ogr2ogr -f PostgreSQL -t_srs EPSG:4326 PG:"host=localhost user=seohangil dbname=example schemas=example" a2.shp -nln gis2 -skipfailures -lco precision=YES
 ```
 
+좌표계 경위도 변경
 ```
 import proj4 from 'proj4';
 
