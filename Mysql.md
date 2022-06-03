@@ -251,7 +251,7 @@ mysql 5.1 의 InnoDB plugin 과 5.5 에는 Fast index creation 이라는 기능�
 한 트랜잭션이 exclusive lock 을 취득하면 해당 테이블에 대해 다른 트랜잭션은 exclusive lock 을 취득할 수 없습니다.
 
 
-### Metadata lock
+### Metadata lock (이슈)
 사용중인 오브젝트(table, trigger, event 등) 접근과 데이터 일관성을 유지하기 위해 metadata lock 을 사용합니다. 트랜잭션이 유지되는 동안에 DDL 작업이 들어오면 락이 걸리고, DDL 작업이 대기하는 동안 신규로 유입된 DML 쿼리 역시 대기상태로 빠집니다. 이 때 대기중인 쿼리들은 "Waiting for table metadata lock" state 가 됩니다. 
 
 즉, autocommit 이 off 일 때는 어떠한 쿼리가 실행되든지간에 트랜잭션이 시작되고 commit 혹은 rollback 이 되기 전에는 사용된 모든 오브젝트에 metadata lock 이 설정되므로 DDL 을 실행할 수 없습니다. 따라서 항상 명시적으로 commit/rollback 을 작성하여 트랜잭션을 종료해주어야 합니다.
