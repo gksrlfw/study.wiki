@@ -1,3 +1,0 @@
-Graphql
-
-## Dataloader 란
