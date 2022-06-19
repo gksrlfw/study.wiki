@@ -51,11 +51,25 @@ Availability zone 은 떨어져있는 어떠한 데이터센터라고 생각할 
 ### 이벤트 재시도 이슈
 pub/sub 을 통해 트리거되는 cloud function 이 재시도되는 현상이 발생했습니다. (cloud function 재시도 정책 및 timeout, pub/sub ack 제한시간 확인 필요)
 
-프로그래밍에서 멱등성은 어플리케이션이 반복되는 이벤트를 식별하고 중복, 데이터 손실 등을 방지하는 기능입니다. 이벤트의 고유값을 식별하고, 해당 이벤트가 다시 들어왔을 때 함수를 종료해주어 해결할 수 있습니다.
+프로그래밍에서 멱등성은 어플리케이션이 반복되는 이벤트를 식별하고 중복, 데이터 손실 등을 방지하는 기능입니다. 이벤트의 고유값을 식별하고, 해당 이벤트가 다시 들어왔을 때 함수를 종료해주어 해결할 수 있습니다. (https://aws.amazon.com/ko/premiumsupport/knowledge-center/lambda-function-idempotent/)
 
-https://aws.amazon.com/ko/premiumsupport/knowledge-center/lambda-function-idempotent/
+cloud function 에서는 이벤트 메타데이터 정보를 가지고 있는 context 객체를 제공합니다.
 
-만들어져있던 cloud function 의 동시에 실행될 수 있는 최대 인스턴스의 수는 1000개 입니다. 해당 function 에 db 를 연결하여 이벤트 ID 를 식별하는 것은 부담스러운 작업입니다.
+```
+{
+    "eventId": "2924206311060957",
+    "timestamp": "2021-08-25T15:12:22.251Z",
+    "eventType": "google.pubsub.topic.publish",
+    "resource": {
+        "service": "pubsub.googleapis.com",
+        "name": "projects/projectName/topics/topicName",
+        "type": "type.googleapis.com/google.pubsub.v1.PubsubMessage"
+    }
+}
+```
+
+
+만들어져있던 cloud function 의 동시에 실행될 수 있는 최대 인스턴스의 수는 1000개 입니다. 해당 function 에 db 를 연결하여 이미 실행된 이벤트인지 식별하는 것은 부담스러운 작업입니다. 아래 두가지 방법을 시도해볼 수 있습니다.
 
 방법 1. cloud storage 에 플래그를 두어 같은 이벤트에 대해 재시도를 방지합니다.
 
