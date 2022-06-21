@@ -181,3 +181,7 @@ export class SlackService {
   }
 }
 ```
+
+### todo
+- gradle, maven, npm
+- lombok(https://stackoverflow.com/questions/59136271/is-there-something-like-lombok-for-typescript)
