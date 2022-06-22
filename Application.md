@@ -185,3 +185,10 @@ export class SlackService {
 ### todo
 - gradle, maven, npm
 - lombok(https://stackoverflow.com/questions/59136271/is-there-something-like-lombok-for-typescript)
+- builer
+  - 가독성, 값 생성 유연, 객체 불변성
+````
+changeName(name: string) {
+  return UserCreate.builder().name(name).build();
+}
+```
