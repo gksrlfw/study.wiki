@@ -167,7 +167,7 @@ new 를 이용할 경우, + 연산자를 이용하여 문자열을 결합하는 
 ### 불변객체
 String 은 불변객체로, 현재 위치에서 개별문자를 변경할 수 없습니다.
 
-개별문자의 변경이 필요하면 StringBuffer 나 StringBuilder 를 사용합니다.
+개별문자의 변경이 필요하면 StringBuffer 나 StringBuilder 를 사용하며, 항상 new 를 이용하여 생성해야합니다.
 
 StringBuffer 는 멀티쓰레드 환경에서도 문제없이 돌아가도록하는 여러 기능을 제공합니다.
 
@@ -192,8 +192,66 @@ String s = "123".repeat(3);
 ### endsWith
 ### equals
 ### compareTo
+### split
+### StringTokenizer
 
-## meta annotation
+# 열거형
+열거형은 클래스를 정의하는 특수한 방법이며, 기존클래스처럼 생성자, 메서드, 멤버변수 등을 추가할 수 있습니다. 단, 생성자는 항상 private 입니다.
+
+## 구현방법
+### 시도 1
+자바2 에서는 열거형을 제공하지 않아서 아래와 같이 상수를 이용하여 표현했습니다.
+```
+public class Alignment {
+    public static final int Left = 0;
+    public static final int Center = 1;
+    public static final int Right = 2;
+    
+    // 0, 1, 2 외의 다른 수가 들어올 수 있어 타입 안정성을 보장받을 수 없습니다.
+    void setAlignment(int align) {
+        if(align == Alignment.Center) {
+            
+        }
+    }
+}
+```
+### 시도 2
+
+생성자를 private 로 만들어서 클래스 밖에서는 인스턴스를 생성하지 못하도록하면, Alignment 클래스는 아래 세 개의 객체만을 유지하게 되므로 그 외의 객체는 전달될 수 없게됩니다. 이를 통해 타입 안정성을 해결할 수 있습니다.
+```
+public class Alignment {
+    public static final Alignment Left = new Alignment();
+    public static final Alignment Center = new Alignment();
+    public static final Alignment Right = new Alignment();
+    
+    private Alignment() {}
+
+    void setAlignment(Alignment align) {
+        // final 로 선언하여 주소를 비교합니다.
+        if(align == Alignment.Center) {
+
+        }
+    }
+}
+```
+
+자바에서는 시도2의 방법을 적용하여 구현하였습니다. 
+
+enum 타입은 모두 Enum 클래스의 자식클래스이고 Enum 클래스는 Object 클래스의 자식입니다. Enum 에는 모든 열거형에서 사용할 수 있는 유용한 메서드들을 제공합니다.
+
+## 메서드
+values, valueOf 는 Enum 클래스에 정의된 메서드가 아닌, enum 이 정의되면 자바에서 자동으로 넣어주는 메서드입니다.
+
+### Comparable 인터페이스를 구현합니다.
+### ordinal
+열거형 상수에 해당하는 정수값을 반환합니다.
+### toString
+### values
+### valueOf
+
+
+
+# meta annotation
 meta-annotation 은 다른 annation 에서도 사용되는 annotation 의 경우를 말하며 custom-annotation 을 생성할 때 주로 사용됩니다.
 
 ### @Target
