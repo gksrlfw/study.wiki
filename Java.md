@@ -266,7 +266,60 @@ public interface Comparable<T> {
 
 두 객체의 비교는 compareTo 메서드를 이용하고, 비교해야하는 멤버변수를 통해서만 비교합니다.
 
+### compareTo 의 문제점
+한번 구현하게되면 비교 방식이 고정됩니다.
 
+```
+public class Student implements Comparable<Student> {
+    private String name;
+    private int age;
+
+    @Override
+    public int compareTo(Student o) {
+        return this.age - o.age;
+    }
+}
+
+Array.sort(students)
+```
+위 처럼 compareTo 가 구현되어있으면 Array.sort(students) 했을때는 age 로 고정됩니다.
+
+이 때, 뒤에 함수를 넣어서 비교방식을 변경할 수 있습니다. name 으로 비교하려면 아래처럼 Comparator 를 구현하는 클래스를 만들어 매개변수로 전달해줄 수 있습니다.
+
+```
+public class StudentNameComparator implements Comparator<Student> {
+    public int compare(Student s1, Student s2) {
+        return s1.name - s2.name;
+}
+
+Array.sort(students, new StudentNameComparator());
+```
+
+sort 할 때, compareTo 를 쓰지않고 StudentNameComparator 를 이용하게됩니다.
+
+
+### 상속
+
+부모가 특정 인터페이스를 구현하면 자식은 자동으로 해당 인터페이스를 구현하게 됩니다.
+
+Comparable 를 구현하는 클래스를 상속받을 경우에는 자식클래스에서 implements Comparable 을 작성할 수 없고, 재정의해서 사용해야합니다.
+```
+public class Person implements Comparable<Person> {
+    @Override
+    public int compareTo(Person o) {
+        return 0;
+    }
+}
+
+public class Student extends Person {
+    // 재정의할때 매개변수의 타입을 변경할 수 없으므로 Student 로 받을 수 없습니다.
+    @Override
+    public int compareTo(Person o) {
+        // (Student)o.name
+    }
+}
+```
+위 처럼 재정의 하더라도 매개변수의 타입으로 Student 를 받을 수 없으므로, 메서드를 구현할 때 Student 로 타입을 변환해야할 필요가 있습니다.
 
 
 ## interface 를 이용한 범용정렬 구현 (feat. template)
@@ -343,6 +396,25 @@ public class GenericMax {
 ```
 
 T 타입은 Comparable<T> 를 extends 했으므로 Comparable 을 구현하고 있다고 보장받을 수 있습니다.
+
+## Marker Interface
+빈 인터페이스로, 어떤 특정 메서드를 제공한다는 것을 나타내기 위해 사용하지 않고 클래스가 어떤 특성을 갖고 있다는 것을 나타내기 위해 사용됩니다.
+
+Marker Interface 를 구현한다고 해서 어떠한 메서드를 구현할 필요는 없습니다.
+
+### Serializable
+Serializable 은 객체를 자바에서 제공하는 객체저장방식으로 저장해도 되는지 여부를 판단하여 구현여부를 결정해야합니다.
+
+Serializable 을 구현하지 않으면 자바 라이브러리에서는 해당 객체의 저장을 거부합니다.
+
+객체를 파일시스템에 저장할 때는 shallow copy/deep copy 의 반대현상이 나타납니다.
+
+### Cloneable
+Cloneable 은 clone 메서드가 Object 클래스에 정의되어 있어서 빈 인터페이스가 됩니다.
+
+단순히 clone 메서드를 제공하고 있다는것을 알려주기위해 사용됩니다.
+
+(interface 에는 Object 클래스에 정의되어있는 clone, toString, equals 등의 메서드가 기본적으로 포함되어 있습니다. 즉, interface 리모컨을 사용하더라도 Object 에 정의된 메소드를 호출할 수 있습니다.)
 
 
 # meta annotation
