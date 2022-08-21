@@ -250,6 +250,100 @@ values, valueOf 는 Enum 클래스에 정의된 메서드가 아닌, enum 이 �
 ### valueOf
 
 
+# interface 
+## Comparable interface
+Comparable interface 는 java.lang 패키지에 포함된 interface 로, 객체를 비교할때 구현하여 사용합니다.
+
+```
+public interface Comparable<T> {
+    public int compareTo(T o);
+}
+```
+
+### compareTo 와 equals
+
+자바에서 두 객체의 내부 상태가 같은지 비교는 Object 클래스에 정의되어있는 equals 메서드를 이용하고, 멤버변수가 5개라면 5개 모두 비교하는것이 일반적입니다.
+
+두 객체의 비교는 compareTo 메서드를 이용하고, 비교해야하는 멤버변수를 통해서만 비교합니다.
+
+
+
+
+## interface 를 이용한 범용정렬 구현 (feat. template)
+아래와 같은 정렬 메서드를 범용으로 사용할 수 있게 하려고합니다. 현재 아래는 Array<int> 만을 받을 수 있습니다.
+
+```
+public class GenericSorter {
+    public static void sort(int[] array) {}
+}
+```
+
+### 시도1. Object class
+
+Object 클래스를 이용하면 원시타입 외의 모든 객체를 받을 수 있게 됩니다.
+```
+public class GenericSorter {
+    public static void sort(Object[] array) {}
+}
+```
+
+이때, class 는 연산자를 적용할 수 없으므로 sort 할때는 두 값을 비교할 수 있는 함수가 필요하게됩니다. 하지만 클래스에 이를 구현한다고 해서 Object 로는 해당 메서드를 사용할 수 없게되고, 결국 Object 클래스에 비교할 수 있는 메서드를 정의해놓아야하는 문제가 발생합니다.
+
+이를 interface 를 통해 해결할 수 있습니다.
+
+### 시도2. Comparable interface 도입
+
+Comparable 인터페이스는 compareTo 메서드를 갖고있고, Comparable 를 구현하고 있는 모든 클래스는 compareTo 메서드가 있다는 것을 알 수 있으므로 문제가 해결됩니다.
+```
+public class GenericSorter {
+    public static void sort(Comparable[] array) {}
+}
+```
+
+즉, 모든 클래스를 처리할 수 있는 범용함수를 만드는 것이 아닌, 처리할 수 있는 클래스를 처리하게합니다
+.
+
+### 범용함수의 문제점
+
+위의 경우 배열을 받기 때문에 모든 원소가 같지만, 아래의 경우 a 와 b 의 실제 타입은 다를 수 있고, 두 타입이 같다고 하더라도 결과 타입을 원래 타입으로 변환해야하는 번거로움이 발생합니다.
+```
+public class GenericMax {
+    public static Comparable max(Comparable a, Comparable b) {
+        return a.compareTo(b) > 0 ? a: b;
+    }
+}
+```
+
+이들은 template 을 이용하여 해결할 수 있습니다.
+```
+public class GenericMax {
+    public static <T> T max(T a, T b) {
+        return a.compareTo(b) > 0 ? a: b;
+    }
+}
+```
+
+하지만 위 코드도 T 가 Comparable 을 구체화한 타입인지 보장할 수 없습니다.
+
+### 범용함수 문제점 해결
+
+template 과 interface 를 합쳐서 아래와 같이 코딩하여 해결할 수 있습니다.
+
+```
+public class GenericSorter {
+    public static <T extends Comparable<T>> void sort(T[] array) {
+    }
+}
+
+public class GenericMax {
+    public static <T extends Comparable<T>> T max(T a, T b) {
+        return a.compareTo(b) > 0 ? a: b;
+    }
+}
+```
+
+T 타입은 Comparable<T> 를 extends 했으므로 Comparable 을 구현하고 있다고 보장받을 수 있습니다.
+
 
 # meta annotation
 meta-annotation 은 다른 annation 에서도 사용되는 annotation 의 경우를 말하며 custom-annotation 을 생성할 때 주로 사용됩니다.
