@@ -1,8 +1,142 @@
+# 메모리 사용
+자바에서 함수 스택에는 원시타입과 참조타입이 저장되고, 참조타입의 실제 데이터는 모두 힙에 동적생성되어 저장됩니다.
+
 # 상수
-한번 값이 할당되면 더 이상 변경할 수 없는 변수로, 상수변수의 선언은 final 을 이용합니다.
+한번 값이 할당되면 더 이상 변경할 수 없는 변수로, 상수변수의 선언은 final 을 이용합니다. (다른 언어는 const 를 사용합니다.)
+
 ```
-final double PI = 3.14;
+public final double PI = 3.14;
+public static final double PI = 3.14;  // final: 상수, static: 공간낭비 제거, public: 외부접근허용
 ```
+
+상수는 클래스의 객체마다 필요하지 않습니다. 즉, 모든 객체가 동일한 값을 지니는 공통 상수인 경우에는 static 으로 공간의 낭비를 줄이는 것이 좋습니다.
+
+# Object 클래스
+java.lang 패키지에 포함되어있으며, 모든 클래스의 최상위 부모입니다.
+
+# 예외
+
+### 예외 계층구조
+<img width="1110" alt="image" src="https://user-images.githubusercontent.com/50065692/185775860-1f2f5ac9-423e-4c8f-8373-f5dee4edc7a5.png">
+
+모든 예외는 Throwable 을 상속받습니다. Error 는 JVM 에러, 메모리 부족 등의 개발자가 수정할 수 없는 에러이므로 신경쓰지 않아도 됩니다.
+
+Exception 은 개발자가 수정할 수 있는 에러로, checked, unchecked 로 나뉘게 됩니다.
+
+### RuntimeException 예외
+<img width="1380" alt="image" src="https://user-images.githubusercontent.com/50065692/185776153-b4399b3a-9b6e-4e62-a036-c6c567015286.png">
+
+산술연산에러, 타입 캐스팅 에러, 배열 인덱스 에러 등이 있습니다.
+
+
+## checked
+처리할수 있는 예외인데, 코드 수정을 통해 발생하지 않도록 할 수 있는 예외입니다.
+
+사용자 입력오류, 프린터 용지부족 등의 사용자 실수 등 프로그램 외적인 요인에 의해 주로 발생되며, 조치 후에 다시 실행하면 정상동작하는 경우입니다.
+
+checked 예외는 반드시 직접처리하거나 공표해야 문법오류가 나지 않습니다.
+
+IOException 등 RuntimeException 을 제외한 나머지는 checked 예외입니다. try-catch 또는 상위 함수가 공표 해주어야합니다.
+
+### 예시
+
+아래와 같이 g 는 unchecked, f 는 checked 예외를 발생시킬 수 있습니다.
+```
+void func(A a) {
+  g(a);  // NullPointerException
+  f(a);  // AException (checked exception)
+}
+```
+
+AException 을 try-catch 하던가 공표해주어야 문법오류가 발생하지 않습니다.
+
+1. try-catch
+```
+void func(A a) {
+  try {
+    g(a);
+    f(a);
+  } catch(AException e) {}
+}
+```
+
+2. 공표
+func 함수에서 공표합니다.
+```
+void func(A a) throws AException {
+  g(a);
+  f(a);
+}
+```
+
+
+## unchecked
+처리할수 있는 예외인데, 코드 수정을 통해 발생하지 않도록 할 수 있는 예외입니다.
+
+null 인 참조변수 사용, 배열에서 인덱스범위가 정상적이지 않은 경우 등 프로그램에 논리 오류가 포함되어 정상동작에 영향을 주는 경우입니다.
+
+자바에서는 이를 RuntimeException 클래스로 정의하고, 반드시 개발과정에서 수정되어야합니다.
+
+RuntimeException 을 포함하여 자식들은 모두 unchecked 예외입니다. try-catch 를 하지 않아도됩니다.
+
+
+### Custom Exception
+checked 예외는 Exception 상속, unchecked 는 RuntimeException 을 상속받아 만들 수 있습니다.
+
+<img width="465" alt="image" src="https://user-images.githubusercontent.com/50065692/185776235-03a5bf6c-7de1-4aab-a7b8-8d28c6ffb827.png">
+
+보통 기본생성자와 message 를 받는 생성자 두개를 만듭니다.
+
+### 예외와 상속
+자식에서는 부모에서 공표되어있는 예외 이외에는 발생시킬 수 없습니다. (당연)
+
+# null 처리
+자바는 원시타입이 아니면 객체이고, 모든 객체는 참조타입이고 참조타입은 null 일 수 있습니다.
+
+## Objects
+객체와 관련된 유용한 메서드를 정의하고 있습니다.
+
+### requireNonNull
+
+```
+newA = Objects.requireNonNull(a);
+```
+
+a 가 null 이면 NullPointerException 이 발생합니다.
+
+### requireNonNullElse
+```
+newA = Objects.requireNonNullElseGet(a, "무명");
+```
+
+### requireNonNullElseGet
+```
+newA = Objects.requireNonNullElseGet(a, () -> new A());
+```
+
+## Optional
+
+# 배열
+### 선언
+```
+int[] numbers;         // 배열이 만들어지지는 않는다.
+int[] numbers = new int[8];  // 길이가 8인 배열을 만든다.
+```
+
+new 를 이용해서 배열을 항상 동적으로 생성하고, 원시타입은 0, 참조타입은 null 로(기본값) 초기화됩니다.
+
+## 복사
+아래에서 values 에 numbers 의 값이 복사되는것이 아닌 values 가 numbers 와 동일한 배열객체를 가리키도록 됩니다.
+```
+int[] numbers = {1,2,3,4};
+int[] values = numbers;
+```
+
+### Arrays.copyOf
+### System.arraycopy
+### Arrays.clone
+
+
 
 # String
 자바는 문자열을 처리하기위해 String 클래스가 있는 라이브러리를 제공합니다. 원래 class 에는 + 와 같은 연산을 할 수 없지만 자바는 언어차원에서 이를 지원해줍니다. 다만, + 연산자는 새로운 공간을 확보하고 합친 문자열을 넣기 때문에 비용이 소요됩니다.
