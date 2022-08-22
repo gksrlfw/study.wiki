@@ -237,12 +237,14 @@ public class Alignment {
 
 자바에서는 시도2의 방법을 적용하여 구현하였습니다. 
 
+
+## Enum 클래스
 enum 타입은 모두 Enum 클래스의 자식클래스이고 Enum 클래스는 Object 클래스의 자식입니다. Enum 에는 모든 열거형에서 사용할 수 있는 유용한 메서드들을 제공합니다.
 
-## 메서드
+Comparable 인터페이스를 구현하여 compareTo 메서드를 갖고있고, ordinal 값을 이용합니다. 또한 compareTo 는 final 메서드라서 재정의할 수 없습니다.
+
 values, valueOf 는 Enum 클래스에 정의된 메서드가 아닌, enum 이 정의되면 자바에서 자동으로 넣어주는 메서드입니다.
 
-### Comparable 인터페이스를 구현합니다.
 ### ordinal
 열거형 상수에 해당하는 정수값을 반환합니다.
 ### toString
@@ -416,11 +418,76 @@ Cloneable 은 clone 메서드가 Object 클래스에 정의되어 있어서 빈 
 
 (interface 에는 Object 클래스에 정의되어있는 clone, toString, equals 등의 메서드가 기본적으로 포함되어 있습니다. 즉, interface 리모컨을 사용하더라도 Object 에 정의된 메소드를 호출할 수 있습니다.)
 
+# 내부클래스
+외부 클래스에서만 사용하고 간단한 경우에는 내부 클래스를 만들 수 있습니다.
 
 # 쓰레드
 스레드를 생성할때 해당 스레드가 해야하는 작업을 주어야하며, Runnable 인터페이스를 구현하여 정의하고 run 메서드를 재정의해야합니다.
 
+## Timer
+java.util.Timer 는 쓰레드 개념을 직접적으로 사용하는 타이머로, 정해진 시간간격마다 사건을 발생시킵니다.
 
+# record
+자바 16, 데이터클래스를 간단히 정의하여 사용할 수 있도록 해줍니다.
+
+자동으로 생성자, getter, toString, equals, hashCode 를 추가해주고, record 객체는 불변객체입니다.
+
+```
+public record Location(int row, int col) {}
+```
+
+# Object 클래스
+다른 클래스를 명백히 상속받지 않는 경우에는 Object 클래스를 상속받습니다.
+
+이를 통해, 원시타입을 제외하고는 모든 종류의 객체를 유지할 수 있게되고, 범용 프로그래밍에 많이 사용됩니다.
+
+## 메서드
+### toString()
+주로 디버깅목적으로 sout 으로 출력할 때 많이 사용합니다.
+
+String.format 을 이용할 수 있습니다.
+
+```
+public String toString() {
+    return String.format("잔액=%d", balance);
+}
+```
+
+### equals(Object o)
+두 객체의 내부상태가 같은지 비교할 때 사용됩니다.
+
+equals 는 기본적으로 해당 클래스에 있는 모든 멤버변수를 이용하여 비교해줘야하며, 상속받는 클래스가 있을때와 없을때의 구현방식에 차이가 있습니다.
+
+```
+// 부모가 Object 인 클래스
+// Object 클래스에 정의되어 매개변수는 
+public boolean equals(Object o) {
+    if(o == null || this.getClass() != o.getClass()) {
+        return false;
+    }
+    
+    if(this == o) {
+        return true;
+    }
+}
+
+// 어떤 클래스의 자식클래스인 경우
+public boolean equals(Object o) {
+    if(!super.equals(o)) {
+        return false;
+    }
+}
+```
+
+
+### hashCode()
+### protected clone()
+protected 이므로 반드시 재정의하여 사용해야합니다.
+
+### final getClass()
+객체의 클래스에 대한 정보를 가진 Class 객체를 반환합니다.
+
+두 객체가 동일 타입인지 확인할 때, reflection 라이브러리를 활용할 때 사용됩니다.
 
 
 # meta annotation
