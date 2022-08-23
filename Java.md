@@ -460,8 +460,10 @@ equals 는 기본적으로 해당 클래스에 있는 모든 멤버변수를 이
 
 ```
 // 부모가 Object 인 클래스
-// Object 클래스에 정의되어 매개변수는 
+// Object 클래스에 정의되어 매개변수는 반드시 Object 타입이어야 합니다.
+// 따라서 자바에 존재하는 모든 종류의 객체를 받을 수 있고, 예외처리를 해주어야합니다.
 public boolean equals(Object o) {
+    // null 혹은 Class 가 다른 경우에는 false 입니다.
     if(o == null || this.getClass() != o.getClass()) {
         return false;
     }
@@ -469,20 +471,126 @@ public boolean equals(Object o) {
     if(this == o) {
         return true;
     }
+
+    // 매개변수가 Object 타입이므로 타입변환이 필요합니다.
+    Person d = (Person)o;
+
+    // 모든 멤버변수를 비교해야합니다.
+    return this.age == d.age;
 }
 
 // 어떤 클래스의 자식클래스인 경우
 public boolean equals(Object o) {
+    // 
     if(!super.equals(o)) {
         return false;
+    }
+
+    Student s = (Student)o;
+    return this.supervisor.equals(s.supervisor) && this.year == s.year;
+}
+```
+
+getClass 는 정확히 타입이 같아야 true 이고, instanceof 는 부모의 타입일때도 true 를 반환합니다. 따라서 getClass 를 사용해야합니다.
+
+(getClass 는 runtime, 클래스이름.class 는 컴파일시간에 결정됩니다.)
+
+만약 멤버변수로 배열을 갖고있을 경우에는 서로 상호참조할 경우가 발생할 수 있으므로 잘 구현해야합니다. (??)
+
+### hashCode()
+해싱기술을 이용하는 자료구조에서 활용됩니다. (HashSet, HashMap)
+
+객체에 대해서 유일한 정수값을 제공해주므로, 상태가 다르면 서로다른 정수값을 갖게됩니다.
+
+equals 와 같이 모든 변수를 활용할 수도 있고 일부만 활용할 수도 있습니다.
+
+일반적으로 hashCode 는 equals 와 동일한 값을 반환해주어야합니다. (꼭 이런건 아닙니다.)
+
+일반적으로 Wrapper 클래스, 멤버변수, Arrays, Objects 의 hash 를 이용하여 구현합니다.
+
+```
+public int hashCode() {
+    // a, b, c 에는 원시, 객체, 배열 모두 가능합니다.
+    return Objects.hash(a, b, c)
+}
+```
+
+### protected clone()
+Object 에 정의된 clone 은 바로 사용할 수 없습니다. 일단 얕은복사를 하여 객체를 복제해줍니다. 따라서 자바는 얘를 protected 로 만들어서 반드시 재정의하여 사용하도록 강제했습니다.
+
+또한 Object clone 은 복제하는 객체의 클래스가 Cloneable 을 구체화하고있지 않으면 checked 예외인 CloneNotSupportedException 을 발생시킵니다.
+
+따라서 사용하려는 클래스에서는 반드시 cloneable 을 구현하고 clone 을 재정의 해주어야합니다.
+
+```
+```
+
+자바는 객체를 항상 참조변수로 처리하며 동적으로 생성합니다.
+
+그럼에도 상태가 같은 또다른 객체를 생성해야하는 경우가 종종 있고, 이럴때 clone 을 사용하여 효율적으로 복사합니다. (생성자 호출없이 새 객체를 생성할 수 있습니다.)
+
+clone 메서드에서 반환된 객체는 기존 객체와는 다른 주소값을 갖고, 동일한 클래스의 인스턴스를 생성하고, equals 값이 같아야합니다.
+
+```
+x.clone() != x;
+x.clone().getClass() == x.getClass();
+x.clone().equals(x) == true;
+```
+
+
+clone 을 아래와같이 생성자로 구현하면 멤버변수 수만큼 정의해야되어 불편합니다.
+```
+public Task clone() {
+    Task cloned = new Task();
+    cloned.balance = balance;
+    // 멤버변수 수만큼 필요
+    return cloned;
+}
+```
+
+멤버변수로 원시타입 혹은 불변객체만 있는 경우 즉, 깊은복사가 필요하지 않은 경우에는 Object 의 clone 을 사용합니다.
+```
+public Task clone() throws CloneNotSupportedException {
+    Task cloned = (Task)super.clone();
+    return cloned;
+}
+```
+
+멤버변수로 객체타입이 있는 경우 즉, 깊은복사가 필요한 경우에는 Object 의 clone 이후에 각 객체타입의 멤버변수를 clone() 합니다.
+
+만약 해당 클래스가 상속받는 부모클래스가 없는 경우에는 try/catch 문으로 작성합니다. catch 하면 상속받는 클래스가 clone 을 지원하지 않도록 만들 수 없습니다.
+```
+public Task clone() {
+    try {
+        Task cloned = (Task)super.clone();
+        cloned.A = (A)this.a.clone();
+        return cloned;        
+    } catch(CloneNotSupportedException e) {
+        // Cloneable을 구현했기 때문에 이 블록이 실행되는 일은 없다.
+        return null;
     }
 }
 ```
 
+만약 해당 클래스가 상속받는 부모클래스가 있는 경우에는 CloneNotSupportedException 를 공표합니다. 
+```
+public Task clone() throws CloneNotSupportedException {
+    Task cloned = (Task)super.clone();
+    cloned.A = (A)this.a.clone();
+    return cloned;
+}
+```
 
-### hashCode()
-### protected clone()
-protected 이므로 반드시 재정의하여 사용해야합니다.
+정리
+<img width="609" alt="image" src="https://user-images.githubusercontent.com/50065692/186183423-7ac639a2-7727-4d81-89ad-ea461a62528f.png">
+
+
+공표와 try/catch 의 차이를 잘 모르겠습니다. 직접 해봅시다...
+
+(얕은 복사는 기존 객체의 메모리를 그대로 복사하여 새 메모리 주소로 옮겨줍니다. 이때 기존객체의 메모리에서 다른 객체를 참조하는 애가 있을때 복사한 애도 얘를 보는 문제점이 발생합니다.)
+
+
+
 
 ### final getClass()
 객체의 클래스에 대한 정보를 가진 Class 객체를 반환합니다.
