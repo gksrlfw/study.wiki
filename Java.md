@@ -11,6 +11,24 @@ public static final double PI = 3.14;  // final: 상수, static: 공간낭비 �
 
 상수는 클래스의 객체마다 필요하지 않습니다. 즉, 모든 객체가 동일한 값을 지니는 공통 상수인 경우에는 static 으로 공간의 낭비를 줄이는 것이 좋습니다.
 
+### final class
+클래스를 final 로 생성하면 해당 클래스를 상속하는 어떠한 클래스도 만들 수 없습니다.
+
+```
+final class A {}
+
+class B extends A {} // 에러가 발생합니다.
+```
+
+### final method
+메서드를 final 로 생성하면 메서드를 오버라이딩할 수 없습니다. 즉, 재정의할 수 없습니다.
+
+```
+class A { final void do() {} }
+
+class B extends A { final void do() {} } // 에러가 발생합니다.
+```
+
 # Object 클래스
 java.lang 패키지에 포함되어있으며, 모든 클래스의 최상위 부모입니다.
 
@@ -588,7 +606,6 @@ public Task clone() throws CloneNotSupportedException {
 공표와 try/catch 의 차이를 잘 모르겠습니다. 직접 해봅시다...
 
 (얕은 복사는 기존 객체의 메모리를 그대로 복사하여 새 메모리 주소로 옮겨줍니다. 이때 기존객체의 메모리에서 다른 객체를 참조하는 애가 있을때 복사한 애도 얘를 보는 문제점이 발생합니다.)
-
 
 
 
