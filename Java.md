@@ -617,6 +617,56 @@ public Task clone() throws CloneNotSupportedException {
 두 객체가 동일 타입인지 확인할 때, reflection 라이브러리를 활용할 때 사용됩니다.
 
 
+# Generics
+```
+ArrayList<String> files = new ArrayList<String>();
+
+String fileName = files.get(0);
+```
+
+내부적으로 Object 를 사용하고 있기때문에 T 에 원시타입을 넣을 수 없고, Integer 같은 wrapper 클래스를 사용해야합니다.
+
+## java.util 의 Generics
+### Stack
+스택은 내부적으로 배열을 기반으로 합니다. 배열 기반이면 동적 배열을 사용하고, 공간이 부족하면 두배씩 확장하여 서비스해주기 때문에 초기 capacity 를 잘 설정하는 것이 성능에 도움이 됩니다.
+
+```
+Stack<Integer> s = new Stack<>(100);
+s.push(5);
+sout(s.peek());
+sout(s.pop());
+```
+
+연결구조 기반의 스택을 사용하려면 아래처럼 선언해야합니다. 연결구조는 데이터를 추가할 때마다 공간을 확보하므로 초기 데이터는 신경쓰지 않아도 됩니다.
+
+```
+Deque<Integer> s = new LinkedList<>();
+```
+
+### Queue
+ArrayDeque 는 내부적으로 배열을 사용하기때문에 초기용량설정이 중요합니다.
+LinkedList 는 연결구조로 생성합니다.
+
+```
+Queue<Integer> q = new ArrayDeque<>(10);
+Queue<Integer> q = new LinkedList<>();
+```
+
+### PriorityQueue
+PriorityQueue 는 heap 으로 구현되어있고, heap 은 배열기반입니다.
+
+```
+Queue<Integer> q = new PriorityQueue<Integer>(10);  // minHeap
+Queue<Integer> q = new PriorityQueue<Integer>(10, (a, b) -> b.compareTo(a)); // maxHeap
+```
+
+### Set
+HashSet 은 hashing, TreeSet 은 red-black tree (균형이진트리) 로 구현되어 있습니다.
+
+```
+```
+
+
 # meta annotation
 meta-annotation 은 다른 annation 에서도 사용되는 annotation 의 경우를 말하며 custom-annotation 을 생성할 때 주로 사용됩니다.
 
