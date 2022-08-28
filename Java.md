@@ -618,7 +618,10 @@ public Task clone() throws CloneNotSupportedException {
 
 
 # Generics
+예전에는 Object 를 이용하여 제네릭 플밍을 했지만 타입변환이 불편하여 템플릿 방식이 도입되었습니다.
+
 ```
+// ArrayList<T>
 ArrayList<String> files = new ArrayList<String>();
 
 String fileName = files.get(0);
@@ -655,16 +658,155 @@ Queue<Integer> q = new LinkedList<>();
 ### PriorityQueue
 PriorityQueue 는 heap 으로 구현되어있고, heap 은 배열기반입니다.
 
+함수를 넘겨주지 않으면 T 타입의 compareTo 를 이용하여 우선순위를 판단합니다.
+
 ```
 Queue<Integer> q = new PriorityQueue<Integer>(10);  // minHeap
 Queue<Integer> q = new PriorityQueue<Integer>(10, (a, b) -> b.compareTo(a)); // maxHeap
 ```
 
 ### Set
-HashSet 은 hashing, TreeSet 은 red-black tree (균형이진트리) 로 구현되어 있습니다.
+HashSet 은 hashing, TreeSet 은 red-black tree (균형이진검색트리) 로 구현되어 있습니다.
 
 ```
+Set<Integer> s = new HashSet<Integer>();
 ```
+
+HashSet 은 초기용량이 매우 중요한데, 에 n 개를 저장한다면 n*1.3 의 초기용량을 정해주는게 효율적입니다. 
+
+또한, 해싱을 하기위해 hashcode, 충돌을 확인하기위해 equals 의 재정의가 필요하고 매우 중요합니다. add, contains, remove 연산이 O(1) + 해싱비용 + 충돌확인비용 입니다. 동적배열기법입니다.
+
+TreeSet 은 기본적으로 compareTo 를 이용합니다. add, contains, remove 연산이 O(log N) 입니다. 연결구조기반입니다. 순서에 대한 정보를 제공합니다. 캐싱에 불리합니다. 초기용량에 대해 알지 못하면 TreeSet 이 유리할 수 있습니다.
+
+### Map
+HashMap 은 용량 중료, hashcode, equals 가 중요합니다. O(1) 입니다.
+
+TreeMap 은 compareTo 혹은 비교함수를 정의해줘야합니다. O(logN) 입니다.
+
+```
+Map<String, Integer> animals = new HashMap<>(100);
+```
+
+### Collections
+위의 자료구조에 공통적으로 적용할 수 있는 유틸리티입니다.
+
+max, min, reverse, rotate, shuffle, sort 등의 메서드를 제공합니다.
+
+```
+String[] slist = {"app", "gra", "bna", "str" };
+List<string> list = Arrays.asList(slist);
+
+sout(Collections.min(list));
+sout(Collections.max(list));
+Collections.sort(list);
+Collections.reverse(list);
+```
+
+## 범용클래스
+T, U 타입은 new 를 통해서 객체를 생성할 수 없습니다.
+```
+public class Pair<T, U> {}
+```
+
+### 타입 매개변수의 제한
+아래 min 에서는 비교할 수 있는 타입이 와야되는데, 아래처럼하면 모든 타입이 오게됩니다.
+
+```
+public class ArrayAlg {
+  public static <T> T min(T[] a) {
+  }
+}
+```
+
+따라서 Comparable 인터페이스를 구현한 타입만 올수있도록 제한합니다.
+
+```
+public class ArrayAlg {
+  public static <T extends Comparable<T>> T min(T[] a, int size) {
+  }
+}
+```
+
+만약 다중으로 제한하고 싶으면 & 를 사용할 수 있습니다. 
+
+```
+T extends Comparable<T> & Cloneable
+```
+
+제한에 사용되는 타입은 class, interface 모두 가능하지만 클래스는 오직 한 개만 가능하고, 반드시 처음에 위치해야합니다.
+
+```
+T extends A & B & C  // 이중에 클래스가 있다고하면 반드시 A 만 클래스여야합니다.
+```
+
+### Pair, minmax 활용 예제
+```
+class Pair<T, U> {
+    T first;
+    U second;
+    Pair(T a, U b) {
+        this.first = a;
+        this.second = b;
+    }
+}
+
+class ArrayAlg {
+    public static <T extends Comparable<T>> Pair<T, T> minmax(T[] a) {
+        if(a == null || a.length == 0) return null;
+        T min = a[0];
+        T max = a[0];
+        for(int i=1; i<a.length; i++) {
+            if(min.compareTo(a[i]) > 0) min = a[i];
+            if(min.compareTo(a[i]) < 0) min = a[i];
+        }
+        
+        return new Pair<T, T>(min, max);
+    }
+}
+```
+
+### 와일드카드
+Person 클래스가 Student 클래스의 부모 클래스일때 Pair<Person> 은 Pair<Rectangle> 의 부모 클래스는 아니게됩니다.
+
+즉, 아래의 경우 Pair<Person> 에 Pair<Student> 를 받지 못하게되는 불편함이 생기게 됩니다.
+
+```
+public static void printFriend(Pair<Person> p) {
+    Person p1 = p.getFirst();
+    Person p2 = p.getSecond();
+    System.out.println("hello", p1.getName(), p2.getName());
+}
+```
+
+이때 와일드카드 타입을 사용할 수 있습니다. 아래처럼하면 Person 을 포함한 후손 클래스들을 받을 수 있게 됩니다.
+```
+public static void printFriend(Pair<? extends Person> p) {
+    Person p1 = p.getFirst();
+    Person p2 = p.getSecond();
+    System.out.println("hello", p1.getName(), p2.getName());
+}
+
+public static void printFriend(Pair<? super Person> p) {
+    Person p1 = p.getFirst();
+    Person p2 = p.getSecond();
+    System.out.println("hello", p1.getName(), p2.getName());
+}
+```
+
+? 는 ? extends Object 의 축약으로 동일한 의미를 가집니다.
+
+Pair<?> 처럼 제한이 없는 와일드카드를 사용할 수 있습니다. 대신 Pair<T> 와 같이 모든 타입을 받을 순 있지만, ? A = a.get() 와 같이 코드를 작성할 수는 없습니다.
+
+## PECS
+Producer Extends, Consumer Super 로, T 타입의 값을 제공하는 형태이면 extends, T 타입의 값을 사용하는 형태이면 super 를 사용하는게 많은 타입을 사용할 수 있도록 유도합니다.
+
+```
+void addAll(List<Pet> list, List<? extends Pet> inList);
+void getAllDogs(List<Pet> list, List<? super Dog> outList);
+```
+
+addAll 은 inList 의 모든 요소를 list 에 추가하고, getAllDogs 는 list 의 요소 중 Dog 만 outList 에 저장합니다.
+
 
 
 # meta annotation
