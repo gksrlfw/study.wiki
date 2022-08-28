@@ -1,6 +1,99 @@
-# 메모리 사용
+# 기본
+
+### 메모리 사용
 자바에서 함수 스택에는 원시타입과 참조타입이 저장되고, 참조타입의 실제 데이터는 모두 힙에 동적생성되어 저장됩니다.
 
+### 컴파일 과정
+자바 소스코드를 컴파일하면 실행파일(cpu 가 이해할 수 있는 기계어로 된 파일)이 아닌 바이트코드로 작성된 파일이 만들어집니다. (모두 .class 파일로 번역됩니다.)
+
+JVM 은 바이트코드를 차례로 실제 기계코드로 번역하면서 실행합니다. 
+
+즉, 특정 바이트코드가 실행되면 메모리에 관련 .class 파일들을 적재하고, JVM 이 바이트코드를 검사하고, 실행합니다. 이때, 모든 바이트 코드를 한번에 메모리에 올리는것이 아닌, 필요한 순간에 메모리에 올립니다.
+
+## 구조
+### 모듈
+여러 패키지를 모아서 관리할 수 있습니다.
+
+따로 모듈을 정의하지 않으면 모든 패키지는 unnamed module 에 묶이게 됩니다.
+
+```
+module A {
+    exports 패키지 이름;
+    requires 모듈 이름;
+}
+```
+
+### 패키지
+package 문이 없으면 같은 디렉토리에 포함된 클래스는 하나의 패키지에 포함되고 default package 가 됩니다. 
+
+같은 패키지에 있으면 자동으로 import 되므로 import 문 없이 사용할 수 있고, private 한 클래스도 사용할 수 있습니다.
+
+다른 패키지에 있으면 import 문이 필요하고, public 클래스만 사용할 수 있습니다. (public 클래스는 파일명과 동일해야합니다)
+
+java.lang 패키지에 있는 클래스들은 import 없이 사용할 수 있습니다.
+
+## 정수
+byte, short, int, long 이 있습니다.
+
+char, byte, short 를 이용한 계산은 자동으로 int 로 변환되어 계산됩니다.
+
+int 는 cpu 레지스트리 크기와 동일하기 때문에 결국 cpu 로 가면 byte, short 도 int 크기의 공간으로 저장되어 처리됩니다. 따라서 그냥 int 를 사용하면 됩니다.
+
+## 부동소수
+float, double
+
+## BigInteger, BigDecimal
+오버플로우를 방지하는 정확성을 얻고 성능은 상관없을때 사용할 수 있습니다.
+
+## 문자
+char 로 유니코드를 사용합니다. 
+
+char 로 연산하면 자동으로 int 변환하여 처리합니다. 
+
+```
+var x = 'a' + 2; // 'c' 의 코드가 찍힙니다.
+```
+
+char 로 변환하지 않으면 문자의 코드가 반환됩니다.
+
+```
+char nestChar(char c) { return (char)(c+1); } 
+```
+
+아래에서는 char 두 개를 더하므로 int 로 처리되어 첫번째 함수가 호출됩니다.
+
+```
+void foo(int n) { sout("hello") } 
+void foo(char n) { sout("hello") } 
+
+foo('a' + 'b');
+```
+
+## Wrapper
+Byte, Integer, Short, Long, Double, Character, Float, Boolean 이 있습니다.
+
+Byte, Integer, Short, Long, Double, Float 은 Number 의 자식클래스입니다.
+
+내부적으로 최적화하기위해 생성자를 사용하지 않고 Integer.valueOf 를 이용합니다.
+
+불변객체입니다.
+
+문자열을 원시타입, 원시타입을 문자열로 변환할 때 많이 사용됩니다.
+```
+int n = 10;
+String s = "21";
+
+int x1 = Integer.valueOf(s).intValue();
+int x2 = Integer.valueOf(s);
+int x1 = Integer.parseInt(s);
+
+String str1 = ""+n;
+String str2 = Integer.toString(n);
+String str3 = Integer.valueOf(n).toString();
+```
+
+
+ 
 # 상수
 한번 값이 할당되면 더 이상 변경할 수 없는 변수로, 상수변수의 선언은 final 을 이용합니다. (다른 언어는 const 를 사용합니다.)
 
@@ -1031,6 +1124,8 @@ DoubleBinaryOperator pow = Math::pow;
 <img width="682" alt="image" src="https://user-images.githubusercontent.com/50065692/187075079-8b5f19cf-9b55-4ae4-8b48-1e1ebdfeed94.png">
 
 
+복합타입을 stream 으로 변환하여 여러가지 연산을 적용합니다. 
+
 ### 특징
 원본데이터 변경안함, iteration 이용, 병행처리 지원, 지연연산 지원, 순서유지가능, 재사용 불가능.
 
@@ -1042,6 +1137,60 @@ int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, (x,
 int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, (x, y) -> Integer.sum(x, y));
 int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, Integer::sum);
 ```
+
+모음 갯수를 구합니다.
+chars 는 문자열을 정수스트림으로 변환해줍니다.
+```
+String str = "abcdefg";
+        
+str.chars().filter(c -> "aeiou".indexOf(c) != -1).count();
+```
+
+IntStream.of 로 스트림을 만들 수 있습니다.
+```
+int[] list = { 4, 7, 3, 4 };
+
+long count = IntStream.of(list).distinct().count();
+```
+
+원시타입은 IntStream, LongStream, DoubleStream 같은 전용 클래스 혹은 Arrays.stream 메서드를 이용하고, 나머지는 Stream.of 를 이용하여 Stream 으로 변환할 수 있습니다.
+
+
+Stream.iterate() 로 무한수열을 만들 수 있습니다.
+
+```
+Stream<Integer> integers = Stream.iterate(0, n -> n+2).limit
+```
+
+### flatMap
+여러개의 스트림을 단일 스트림으로 변환합니다.
+
+아래는 n 과 n*n 으로 구성된 스트림을 만들고 flatMap 으로 하나의 스트림으로 결합합니다.
+```
+Stream.of(1, 2, 3).flatMap(n -> Stream.of(n, n*n)).forEach(System.out::println);
+```
+
+### ParallelStream
+병행 스트림은 전체 스트림의 여러 파티션으로 나누어 다중 쓰레드로 처리합니다.
+
+
+
+# 파일처리
+자바에서 입출력의 기본은 stream 으로, 정보의 생성 또는 소비를 추상화해줍니다.
+
+입출력 stream 은 항상 물리적 장치와 연결되어있고, 프로그램과 장치간의 데이터 흐름을 처리해주는 객체입니다. (입력 스트림은 파일, 키보드, 소켓 등과 연결됩니다)
+
+입출력 스트림은 크게 바이트 스트림, 문자 스트림으로 나뉩니다.
+<img width="842" alt="image" src="https://user-images.githubusercontent.com/50065692/187078345-3dfe83e0-898a-4ecd-ba30-4cc28e0bb48d.png">
+
+
+## 버퍼
+속도 향상을 위해 버퍼를 사용합니다.
+<img width="787" alt="image" src="https://user-images.githubusercontent.com/50065692/187078498-e0d8f0ca-0a5a-41cb-b95d-1505648928e2.png">
+
+
+
+
 
 # meta annotation
 meta-annotation 은 다른 annation 에서도 사용되는 annotation 의 경우를 말하며 custom-annotation 을 생성할 때 주로 사용됩니다.
