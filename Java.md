@@ -921,6 +921,127 @@ Pair 타입인지만 확인할 수 있고 Pair<String> 인지는 확인할 수 �
 
 # 람다표현식
 
+```
+ArrayList<Student> students = new ArrayList();
+students.stream().filter(s -> s.getYear() == 2).forEach(System.out::println); // System.out 의 println 함수를 이용합니다.
+```
+
+### 람다 이전
+람다 이전에 함수를 다른 함수로 전달하기 위해서는 아래와 같이 interface 를 이용했습니다.
+
+sort 에 compareTo 이외의 다른 방법을 사용하고 싶으면 아래처럼 Comparator interface 를 구현하는 class 를 만들어서 객체를 생성한 후 인자로 전달해주어야 했습니다.
+
+즉, 다른 함수에서 필요한 함수를 interface 로 정의해야 했습니다.
+```
+interface Comparator<T> {
+    int compare(T a, T b);
+}
+
+class StringLengthComparator implements Comparator<String> {
+
+    @Override
+    public int compare(String o1, String o2) {
+        return o1.length() - o2.length();
+    }
+}
+
+Arrays.sort(list, new StringLengthComparator());
+```
+
+만약 한번만 쓰는 경우에는 아래처럼 익명 클래스로 만들어서 사용했습니다.
+```
+Arrays.sort(list, new Comparator<String>() {
+
+    @Override
+    public int compare(String o1, String o2) {
+        return o1.length() - o2.length();
+    }
+});
+```
+
+### 람다 이후
+클래스를 만들거나 객체를 생성할 필요없이 아래처럼 사용할 수 있게 됩니다. 
+
+Comparator<T> 의 compare 함수에 맞는 표현을 넘겨줘야 합니다.
+
+```
+Arrays.sort(list, (s1, s2) -> s1.length() - s2.length);
+```
+
+## 람다표현식으로 고차함수 생성하기
+정수 2개를 받아 정수를 반환해주는 함수를 받는 함수를 정의해보자
+
+### 받을 함수의 매개변수 타입을 위한 interface 를 정의
+
+인터페이스를 이용하여 받고자하는 함수의 타입을 정의합니다. 함수가 여러개면 어느 함수를 이용할지 모호해지므로 반드시 하나만 작성해야합니다.
+```
+@FunctionalInterface
+public interface IntegerBinaryOperation {
+    int doOP(int a, int b);
+}
+```
+
+### 함수 정의
+```
+int func(int a, int b, IntegerBinaryOperation biFunc) {
+    return biFunc.doOP(a, b)
+} 
+```
+
+### 예제
+짝수 람다식을 정의합니다.
+```
+@FunctionalInterface
+public interface IntPredicate {
+    boolean test(int n);
+}
+
+IntPredicate isEven = n -> (n % 2 == 0);
+System.out.println(isEven.test(100));
+``` 
+
+## FunctionalInterface
+컴파일러가 추상 메소드의 개수를 검사하고, 하나를 초과하면 문법오류를 발생시킵니다.
+
+## 자바에 정의된 함수형 인터페이스
+<img width="836" alt="image" src="https://user-images.githubusercontent.com/50065692/187074751-67bcc5df-ef04-4756-9c08-06643fdef9f1.png">
+
+
+## 메서드참조
+기존에 정의되어있는 static method 혹은 method 를 호출하는 것이 전부일때는 아래처럼 축약할 수 있습니다.
+
+### objectRef::instanceMethod
+```
+Consumer<String> println = x -> System.out.println(x);
+Consumer<String> println = x -> System.out::println;
+```
+
+### TypeName::staticMethod
+```
+DoubleBinaryOperator pow = (x, y) -> Math.pow(x, y);
+DoubleBinaryOperator pow = Math::pow;
+```
+
+### ClassName::instanceMethod
+
+## 생성자 참조
+
+## Stream
+스트림은 함수형 프로그래밍과 결합하여 복합타입의 자료구조에 대해 집단연산을 내부 반복으로 계산할 수 있게 해줍니다.
+<img width="682" alt="image" src="https://user-images.githubusercontent.com/50065692/187075079-8b5f19cf-9b55-4ae4-8b48-1e1ebdfeed94.png">
+
+
+### 특징
+원본데이터 변경안함, iteration 이용, 병행처리 지원, 지연연산 지원, 순서유지가능, 재사용 불가능.
+
+### 예제
+```
+List<Integer> numbers = Arrays.asList(1,2,3,4,5);
+
+int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, (x, y) -> x + y);
+int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, (x, y) -> Integer.sum(x, y));
+int sum = numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).reduce(0, Integer::sum);
+```
 
 # meta annotation
 meta-annotation 은 다른 annation 에서도 사용되는 annotation 의 경우를 말하며 custom-annotation 을 생성할 때 주로 사용됩니다.
