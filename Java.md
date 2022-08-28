@@ -785,8 +785,12 @@ public static void printFriend(Pair<? extends Person> p) {
     Person p2 = p.getSecond();
     System.out.println("hello", p1.getName(), p2.getName());
 }
+```
 
-public static void printFriend(Pair<? super Person> p) {
+아래처럼하면 Student 의 부모 클래스들을 받을 수 있게 됩니다.
+
+```
+public static void printFriend(Pair<? super Student> p) {
     Person p1 = p.getFirst();
     Person p2 = p.getSecond();
     System.out.println("hello", p1.getName(), p2.getName());
@@ -795,7 +799,44 @@ public static void printFriend(Pair<? super Person> p) {
 
 ? 는 ? extends Object 의 축약으로 동일한 의미를 가집니다.
 
-Pair<?> 처럼 제한이 없는 와일드카드를 사용할 수 있습니다. 대신 Pair<T> 와 같이 모든 타입을 받을 순 있지만, ? A = a.get() 와 같이 코드를 작성할 수는 없습니다.
+Pair<?> 처럼 제한이 없는 와일드카드를 사용할 수 있고, Pair<T> 와 같이 모든 타입을 받을 순 있습니다.
+
+만약 T, ? 둘 다 가능하다면 ? 로 만드는 것을 더 선호합니다.
+
+```
+public static boolean hasNull(Pair<?> p) {
+    return (p.getFirst() == null || p.getSecond() == null);
+}
+
+public static <T>boolean hasNull(Pair<T> p) {
+    return (p.getFirst() == null || p.getSecond() == null);
+}
+```
+
+하지만 제네릭과는 달리 ? A = a.get() 와 같이 코드를 작성할 수는 없습니다.
+```
+public static void swap(Pair<?> p) {
+    ? t = p.getFirst();        // 에러
+    p.setFirst(p.getSecond());
+    p.setSecond(t);
+}
+
+```
+
+아래처럼 헬퍼 메서드를 이용하여 구현할 수 있지만 그냥 제네릭만 이용한거와 차이가 없으므로 굳이 이렇게하지는 않습니다.
+```
+public static void swap(Pair<?> p) {
+    swapHelper(p);
+}
+
+public static <T>void swapHelper(Pair<T> p) {
+    T t = p.getFirst();
+    p.setFirst(p.getSecond());
+    p.setSecond(t);
+}
+```
+
+
 
 ## PECS
 Producer Extends, Consumer Super 로, T 타입의 값을 제공하는 형태이면 extends, T 타입의 값을 사용하는 형태이면 super 를 사용하는게 많은 타입을 사용할 수 있도록 유도합니다.
@@ -805,8 +846,80 @@ void addAll(List<Pet> list, List<? extends Pet> inList);
 void getAllDogs(List<Pet> list, List<? super Dog> outList);
 ```
 
-addAll 은 inList 의 모든 요소를 list 에 추가하고, getAllDogs 는 list 의 요소 중 Dog 만 outList 에 저장합니다.
+addAll 은 inList 의 모든 요소를 list 에 추가하므로 inList 는 Producer 입니다. Pet 에는 Pet, Dog, Cat 등의 타입이 올 수 있으므로 List<? extends Pet> 으로 합니다.
 
+getAllDogs 는 list 의 요소 중 Dog 만 outList 에 저장하므로 outList 는 Consumer 입니다. List<Dog> 으로만 해도되지만 Dog 은 Pet, Object 등의 타입에도 저장될 수 있으므로 <? super Dog> 으로 하는것이 좋습니다.
+
+이렇게 안정성에 문제없는 다양한 타입을 사용하기 위해 타입 매개변수를 이용합니다.
+
+### ArrayList<E> 이해하기
+
+addAll 은 모든 c 값을 arrayList 로 넣는 작업이므로 c 는 Producer 입니다. E 의 후손들 모두 arrayList 에 넣습니다.
+```
+boolean addAll(Collection<? extends E> c)
+```
+
+
+```
+void forEach(Consumer<? super E> action)
+```
+
+
+```
+boolean containsAll(Collection<?> c)
+```
+
+### Collections
+binarySearch 는 비교할 수 있어야하므로 Comparable 로 제한하고 있습니다.
+
+또한, T 가 Dog 이면 Pet, Object 를 받을 수 있도록 <? super T> 로 구현되어 있습니다.
+
+```
+public static <T> int binarySearch(List<? extends Comparable<? super T>> list, T key)
+```
+
+c 는 sort 할 함수이고, list 로부터 받아서 사용하므로 Comsumer 입니다. Dog, Pet, Object 로도 처리할 수 있도록 해줍니다.
+```
+public static <T> void sort(List<T> list, Comparator<? super T> c)
+```
+
+비교가 필요하므로 Comparable<? super T> 가 있습니다. 그냥 <T extends Comparable<? super T>> 로 되어있으면 T 를 Comparable 타입으로 변환해서 사용하는데, 앞에 Object 가 있어서 T 를 Object 로 변환해서 사용합니다. 이는 이전 코드와 호환될 수 있도록 하기 위해서입니다. 
+
+```
+public static <T extends Object & Comparable<? super T>> T max(Collection<? extends T> coll)
+```
+
+shuffle 은 단순히 위치만 바꾸는것이므로 어떠한 타입이 와도 상관없어서 제한이 없는 와일드카드만 사용합니다.
+
+```
+void shuffle(List<?> list)
+```
+
+## template 내부 동작 원리
+자바의 Generic 은 사용된 타입 인자의 종류와 상관없이 하나의 코드만 생성합니다.
+
+제한되지 않은 타입이면 타입 매개변수를 Object 로, 제한된 타입이면 제한된 타입으로 T 를 변경합니다. 내부적으로는 타입변환을 알아서 해줍니다.
+
+이 때문에 실행시간에 타입 인자에 대한 정보가 없고, 타입인자타입의 객체나 배열을 생성할 수 없고, instanceof 를 사용할 수 없고, static 멤버에 타입 매개변수를 적용할 수 없고, 원시타입을 타입인자로 사용할 수 없습니다.
+
+```
+Pair<String> a;
+Pair<Integer> b;
+        
+a.getClass() == b.getClass(); // true
+a instanceof Pair<String> // 문법오류
+a instanceof Pair<?>      // true
+
+Pair<String>[] table = new Pair<String>[10]; // error
+Pair<?>[] table = new Pair<?>[10] // true
+```
+
+Pair 타입인지만 확인할 수 있고 Pair<String> 인지는 확인할 수 없습니다.
+
+범용 클래스의 객체 배열은 선언할 수 없고, 원한다면 Object 혹은 라이브러리에서 제공되는 범용 클래스를 이용해야합니다.
+
+
+# 람다표현식
 
 
 # meta annotation
