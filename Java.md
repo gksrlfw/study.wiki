@@ -1099,6 +1099,15 @@ System.out.println(isEven.test(100));
 ## 자바에 정의된 함수형 인터페이스
 <img width="836" alt="image" src="https://user-images.githubusercontent.com/50065692/187074751-67bcc5df-ef04-4756-9c08-06643fdef9f1.png">
 
+예로, BiFunction 은 2개의 인자를 받고 1개의 객체를 리턴하는 인터페이스입니다.
+
+위처럼 직접 정의하지말고 이렇게 내부에 정의되어있는 함수형 인터페이스를 찾아서 사용하면됩니다.
+
+```
+public interface BiFunction<T, U, R> {
+    R apply(T t, U u);
+}
+```
 
 ## 메서드참조
 기존에 정의되어있는 static method 혹은 method 를 호출하는 것이 전부일때는 아래처럼 축약할 수 있습니다.
