@@ -3,6 +3,8 @@
 ## BootJar, Jar
 BootJar, Jar task 가 모두 실행되면 build/libs 에 jar 가 2개 생기므로, Jar 로 생성되는 plain archive 가 필요하지 않다면 Jar task 를 스킵할 수도 있습니다.
 
+참고: https://earth-95.tistory.com/132#SpringBoot%--------%EA%B-%BC%--SpringBoot%-------%--%EC%B-%A-%EC%-D%B-
+
 ```
 jar {
   enabled = false
